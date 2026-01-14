@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animated Notes with Date</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background: linear-gradient(135deg,#7ddbd6,#9ab7f5);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.container{
+    width:90%;
+    max-width:750px;
+    background:linear-gradient(135deg,#9fe5e3,#b5c9f7);
+    padding:30px;
+    border-radius:30px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.2);
+    animation:fadeIn 0.8s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:scale(0.95);}
+    to{opacity:1; transform:scale(1);}
+}
+
+h1{
+    text-align:center;
+    color:#fff;
+    margin-bottom:25px;
+}
+
+.input-box{
+    margin-bottom:15px;
+}
+
+input, textarea{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    font-size:15px;
+    outline:none;
+}
+
+textarea{
+    height:100px;
+    resize:none;
+}
+
+.add-btn{
+    width:100%;
+    margin-top:15px;
+    padding:15px;
+    border:none;
+    border-radius:18px;
+    font-size:17px;
+    color:#fff;
+    background:linear-gradient(90deg,#6a11cb,#2575fc);
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition:0.3s;
+}
+
+.add-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 12px 25px rgba(0,0,0,0.3);
+}
+
+.notes{
+    margin-top:25px;
+}
+
+.note{
+    background:#f4fbff;
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:15px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.15);
+    border-left:6px solid #6a5cff;
+    animation:slideUp 0.5s ease;
+}
+
+@keyframes slideUp{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.note:hover{
+    transform:scale(1.02);
+}
+
+.note-date{
+    color:#6a5cff;
+    font-weight:500;
+    margin-bottom:8px;
+}
+
+.delete-btn{
+    margin-top:10px;
+    background:#ff4d4d;
+    border:none;
+    color:#fff;
+    padding:8px 15px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.delete-btn:hover{
+    background:#e63b3b;
+    transform:scale(1.05);
+}
+
+.total{
+    text-align:center;
+    margin-top:20px;
+    font-weight:500;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1><i class="fa-solid fa-note-sticky"></i> Notes with Date</h1>
+
+    <input type="date" id="date">
+    <br><br>
+    <textarea id="text" placeholder="Write your note here..."></textarea>
+
+    <button class="add-btn" onclick="addNote()">
+        <i class="fa-solid fa-plus"></i> Add Note
+    </button>
+
+    <div class="notes" id="notes"></div>
+
+    <div class="total">
+        Total Notes: <span id="count">0</span>
+    </div>
+</div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+function formatDate(d){
+    return new Date(d).toDateString();
+}
+
+function render(){
+    const container = document.getElementById("notes");
+    container.innerHTML = "";
+
+    notes.forEach((note,i)=>{
+        const div = document.createElement("div");
+        div.className = "note";
+        div.innerHTML = `
+            <div class="note-date">
+                <i class="fa-regular fa-calendar"></i>
+                ${formatDate(note.date)}
+            </div>
+            <div>${note.text}</div>
+            <button class="delete-btn" onclick="remove(${i})">
+                <i class="fa-solid fa-trash"></i> Delete
+            </button>
+        `;
+        container.appendChild(div);
+    });
+
+    document.getElementById("count").innerText = notes.length;
+    localStorage.setItem("notes",JSON.stringify(notes));
+}
+
+function addNote(){
+    const date = document.getElementById("date").value;
+    const text = document.getElementById("text").value.trim();
+
+    if(!date || !text){
+        alert("Please add date & note");
+        return;
+    }
+
+    notes.unshift({date,text});
+    document.getElementById("text").value = "";
+    render();
+}
+
+function remove(i){
+    notes.splice(i,1);
+    render();
+}
+
+render();
+</script>
+
+</body>
+</html>
+
